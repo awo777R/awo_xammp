@@ -1,0 +1,118 @@
+<?php 
+// 1. Incluir el controlador de Inventario para mostrar los datos
+require_once "controladores/inventario.controlador.php";
+$items = ControladorInventario::ctrMostrarInventario();
+
+// 2. Incluir el controlador de Inventario para procesar el formulario de agregar/editar
+// NOTA: Esto solo procesa la solicitud si el formulario fue enviado.
+if (isset($_POST["nombre"])) {
+    $registro = ControladorInventario::ctrAgregarItem($_POST);
+    // La respuesta se manejaría con JavaScript o se mostraría aquí.
+}
+?>
+
+<style>
+/* ... (Todo el código CSS que enviaste debe ir aquí o en el archivo 'Estilos.css') ... */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ... etc ... */
+</style>
+
+  <header>
+        <img src="vistas/img/rx2.jpg" alt="">
+    <div class="welcome-text">
+      Bienvenido(a) a la <span>guarachita pa las bbs</span> —  
+      comprometidos con las guaracha <span>por un sonido que nos mueve</span>.
+    </div>
+  </header>
+
+  <section id="inventario">
+    <h2>Inventario de Recursos</h2>
+
+    <h3>Registrar / Editar Ítem</h3>
+    
+    <form method="post" enctype="multipart/form-data">
+        <input name="codigo" id="code" type="text" placeholder="Código" />
+        <input name="nombre" id="name" type="text" placeholder="Nombre" required />
+        <input name="categoria" id="category" type="text" placeholder="Categoría" />
+        <input name="ubicacion" id="location" type="text" placeholder="Ubicación" />
+        <input name="cantidad" id="quantity" type="number" min="0" placeholder="Cantidad" required />
+        <select name="estado" id="status">
+          <option value="Bueno">Bueno</option>
+          <option value="Regular">Regular</option>
+          <option value="Malo">Malo</option>
+        </select>
+                <input type="file" name="imagen" id="image" accept="image/*" />
+        <img id="preview" class="preview" style="display:none;" alt="Vista previa de la imagen" />
+        <button type="submit">Guardar Ítem</button>
+    </form>
+
+    <h3>Lista de ítems</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Imagen</th>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Categoría</th>
+          <th>Ubicación</th>
+          <th>Cantidad</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php
+        // CÓDIGO PHP para iterar los datos de la BD
+        if ($items) {
+            foreach ($items as $item) {
+                echo '<tr>';
+                // Asume que la columna 'imagen' guarda la ruta. Si usas BLOB, el manejo es diferente.
+                echo '<td><img src="'.$item['imagen'].'" class="preview" alt="Imagen del ítem"></td>';
+                echo '<td>'.$item['codigo'].'</td>';
+                echo '<td>'.$item['nombre'].'</td>';
+                echo '<td>'.$item['categoria'].'</td>';
+                echo '<td>'.$item['ubicacion'].'</td>';
+                echo '<td>'.$item['cantidad'].'</td>';
+                echo '<td>'.$item['estado'].'</td>';
+                echo '<td>';
+                // Botones de acción (Editar y Eliminar) que envían el ID a un controlador
+                echo '<button title="Editar" class="btn-editar" data-id="'.$item['id'].'">✏️</button>';
+                echo '<button title="Eliminar" class="btn-eliminar" data-id="'.$item['id'].'">🗑️</button>';
+                echo '</td>';
+                echo '</tr>';
+            }
+        } else {
+            echo '<tr><td colspan="9">No hay ítems registrados en el inventario.</td></tr>';
+        }
+        ?>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="contacto">
+    <h2>Contáctanos</h2>
+    <p>
+      Para más información, escríbenos a: <b>@jor1tzx</b>
+    </p>
+  </section>
+
+  <footer>
+    © 2025 <span>guaracha</span> — Todos los derechos reservados.
+  </footer>
+
+<script>
+    document.getElementById("image").addEventListener("change", function(e) {
+        const file = e.target.files[0];
+        if (!file) {
+            document.getElementById("preview").style.display = "none";
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const imgPreview = document.getElementById("preview");
+            imgPreview.src = evt.target.result;
+            imgPreview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
